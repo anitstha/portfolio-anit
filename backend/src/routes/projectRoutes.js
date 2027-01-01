@@ -1,24 +1,19 @@
 import express from "express";
-
 import {
-    getProjects,
-    createProject,
-    updateProject,
-    deleteProject,
+  getProjects,
+  getProjectById,
+  createProject,
+  updateProject,
+  deleteProject,
 } from "../controllers/projectController.js";
 
 const router = express.Router();
 
-// GET all projects
+// get all projects
 router.get("/", getProjects);
-
-// CREATE a new project
+router.get("/:id", getProjectById);
 router.post("/", createProject);
-
-// UPDATE an existing project
 router.put("/:id", updateProject);
-
-// DELETE an existing project
 router.delete("/:id", deleteProject);
 
 export default router;

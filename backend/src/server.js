@@ -1,29 +1,44 @@
-import "dotenv/config";
 import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
 
-// Import routes
-import portfolioRoutes from "./routes/portfolioRoute.js";
-import projectRoutes from "./routes/projectRoute.js";
+import portfolioRoutes from "./routes/portfolioRoutes.js";
+import projectRoutes from "./routes/projectRoutes.js";
+import connectDB from "./config/db.js";
 
 const app = express();
+
+app.use(cors());
+
+dotenv.config();
+
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Middlewares
 app.use(express.json());
 
-// API Routes
-app.use("/api/portfolio", portfolioRoutes);
-app.use("/api/projects", projectRoutes);
-
-// Default route
+// default route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Portfolio API is running",
+    message: "Welcome to Anits Portfolio",
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Routes
+app.use("/api/portfolio", portfolioRoutes);
+app.use("/api/projects", projectRoutes);
+
+// Run the server
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed MongoDB Connection:", error.message);
+    process.exit(1);
+  }
+};
+startServer();

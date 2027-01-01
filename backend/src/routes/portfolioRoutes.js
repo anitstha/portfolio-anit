@@ -3,7 +3,7 @@ import { getPortfolio } from "../controllers/portfolioController.js";
 
 const router = express.Router();
 
-// GET portfolio information
+// get portfolio information
 router.get("/", getPortfolio);
 
 export default router;

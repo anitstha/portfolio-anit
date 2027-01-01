@@ -1,93 +1,147 @@
-// Temporary project data
-const projects = [
-    {
-        id: 1,
-        title: "Sochau",
-        description: "IT company website",
-        technologies: ["React", "Tailwind CSS", "Node.js"],
-    },
-    {
-        id: 2,
-        title: "ScholiX",
-        description: "School showcase platform",
-        technologies: ["React", "Express", "MongoDB"],
-    },
-];
+import Project from "../models/Project.js";
 
-// 1. Get all projects
-export const getProjects = (req, res) => {
+// GET /api/projects
+export const getProjects = async (req, res) => {
+  try {
+    const projects = await Project.find();
     res.status(200).json({
-        success: true,
-        message: "Projects fetched successfully",
-        data: projects,
+      success: true,
+      message: "Projects fetched successfully",
+      data: projects,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch projects",
+      error: error.message,
+    });
+  }
 };
 
-// 2. Create a new project
-export const createProject = (req, res) => {
-    const newProject = {
-        id: Date.now(),
-        title: req.body.title,
-        description: req.body.description,
-        technologies: req.body.technologies,
-    };
+// GET /api/projects/:id
+export const getProjectById = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    projects.push(newProject);
+    const project = await Project.findById(id);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Project fetched successfully",
+      data: project,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch project",
+      error: error.message,
+    });
+  }
+};
+
+// POST /api/projects
+export const createProject = async (req, res) => {
+  try {
+    const { title, description, technologies, github, live } = req.body;
+
+    const newProject = new Project({
+      title,
+      description,
+      technologies,
+      github,
+      live,
+    });
+
+    const savedProject = await newProject.save();
 
     res.status(201).json({
-        success: true,
-        message: "Project created successfully",
-        data: newProject,
+      success: true,
+      message: "Project created successfully",
+      data: savedProject,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to create project",
+      error: error.message,
+    });
+  }
 };
 
-// 3. Update an existing project
-export const updateProject = (req, res) => {
-    const id = Number(req.params.id);
+// UPDATE /api/projects/:id
+export const updateProject = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    // Find project by ID
-    const project = projects.find((item) => item.id === id);
+    const { title, description, technologies, github, live } = req.body;
 
-    // Check if project exists
-    if (!project) {
-        return res.status(404).json({
-            success: false,
-            message: "Project not found",
-        });
+    const updatedProject = await Project.findByIdAndUpdate(
+      id,
+      {
+        title,
+        description,
+        technologies,
+        github,
+        live,
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    if (!updatedProject) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
 
-    // Update project information
-    project.title = req.body.title;
-    project.description = req.body.description;
-    project.technologies = req.body.technologies;
-
     res.status(200).json({
-        success: true,
-        message: "Project updated successfully",
-        data: project,
+      success: true,
+      message: "Project updated successfully",
+      data: updatedProject,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update project",
+      error: error.message,
+    });
+  }
 };
 
-// 4. Delete an existing project
-export const deleteProject = (req, res) => {
-    const id = Number(req.params.id);
+// DELETE /api/projects/:id
+export const deleteProject = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    // Find project index by ID
-    const projectIndex = projects.findIndex((item) => item.id === id);
+    const deletedProject = await Project.findByIdAndDelete(id);
 
-    // Check if project exists
-    if (projectIndex === -1) {
-        return res.status(404).json({
-            success: false,
-            message: "Project not found",
-        });
+    if (!deletedProject) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
 
-    // Remove project from array
-    projects.splice(projectIndex, 1);
-
     res.status(200).json({
-        success: true,
-        message: "Project deleted successfully",
+      success: true,
+      message: "Project deleted successfully",
+      data: deletedProject,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete project",
+      error: error.message,
+    });
+  }
 };
