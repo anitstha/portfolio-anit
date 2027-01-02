@@ -4,6 +4,8 @@ import cors from "cors";
 
 import portfolioRoutes from "./routes/portfolioRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 import connectDB from "./config/db.js";
 
 const app = express();
@@ -28,6 +30,8 @@ app.get("/", (req, res) => {
 // Routes
 app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api/contacts", contactRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Run the server
 const startServer = async () => {
